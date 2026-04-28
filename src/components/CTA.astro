@@ -1,24 +1,41 @@
 <section class="final-fulcrum">
-  <button class="cta-button">INITIATE CONVERSION</button>
+  <button id="open-contact" class="cta-button">INITIATE CONVERSION</button>
 </section>
 
 <style>
   .final-fulcrum {
-    height: 50vh;
+    height: 60vh;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--color-dark);
+    padding: 0 20px;
   }
   .cta-button {
     width: 100%;
-    padding: 3rem 1rem;
+    max-width: 400px;
+    padding: 2.5rem 1rem;
     background: var(--color-orange);
     color: var(--color-light);
     border: none;
     font-family: var(--font-header);
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     font-weight: 800;
     cursor: pointer;
+    box-shadow: 0 0 40px rgba(255, 90, 31, 0.3);
+    transition: 0.3s;
+  }
+  .cta-button:active {
+    transform: scale(0.95);
+    filter: brightness(0.8);
   }
 </style>
+
+<script>
+  const btn = document.getElementById('open-contact');
+  btn?.addEventListener('click', () => {
+    if ((window as any).openContactModal) {
+      (window as any).openContactModal();
+    }
+  });
+</script>

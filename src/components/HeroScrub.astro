@@ -1,16 +1,22 @@
 <section class="hero-scrub" id="hero-scrub">
   <div class="canvas-container">
+    <div class="glass-overlay"></div>
     <canvas id="scrub-canvas"></canvas>
     <div class="manifesto-text">
-        <h1 id="manifesto-title">B2B GROWTH ARCHITECTS</h1>
+        <h1 id="manifesto-title" class="animate-float">B2B GROWTH ARCHITECTS</h1>
+        <p class="subtitle">ENGINEERING THE FULCRUM OF CONVERSION</p>
     </div>
   </div>
+  <div class="shard shard-1 glass"></div>
+  <div class="shard shard-2 glass"></div>
 </section>
 
 <style>
   .hero-scrub {
-    height: 300vh; /* Control scrub speed */
+    height: 400vh; /* Optimized height */
     background: var(--color-dark);
+    position: relative;
+    overflow: hidden;
   }
   .canvas-container {
     position: sticky;
@@ -19,11 +25,21 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 1;
+  }
+  .glass-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 0%, var(--color-dark) 95%);
+    pointer-events: none;
+    z-index: 2;
   }
   canvas {
-    max-width: 100%;
-    max-height: 100vh;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Fill screen for mobile-only feel */
+    filter: contrast(1.05) brightness(0.95);
+    will-change: transform;
   }
   .manifesto-text {
       position: absolute;
@@ -31,9 +47,35 @@
       left: 50%;
       transform: translate(-50%, -50%);
       text-align: center;
-      width: 80%;
+      width: 90%;
+      z-index: 3;
+      pointer-events: none;
   }
-  h1 { font-size: 2.5rem; text-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  h1 { 
+    font-size: 3rem; 
+    line-height: 0.9;
+    margin-bottom: 1rem;
+    color: white;
+    text-shadow: 0 0 30px rgba(0,0,0,0.8);
+  }
+  .subtitle {
+    font-family: var(--font-header);
+    letter-spacing: 0.3rem;
+    font-size: 0.7rem;
+    color: var(--color-orange);
+    font-weight: 800;
+  }
+
+  .shard {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+  }
+  .shard-1 { top: 20%; left: -50px; transform: rotate(45deg); }
+  .shard-2 { bottom: 30%; right: -50px; transform: rotate(-15deg); }
 </style>
 
 <script>
@@ -43,42 +85,89 @@
   gsap.registerPlugin(ScrollTrigger);
 
   const canvas = document.getElementById('scrub-canvas') as HTMLCanvasElement;
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { alpha: false }); // Optimize for opaque content
   
-  canvas.width = 1080; // Match image resolution
+  // Set canvas internal resolution
+  canvas.width = 1080;
   canvas.height = 1920;
 
   const frameCount = 8;
-  const currentFrame = (index: number) => `/assets/scroll/ezgif-frame-00${index + 1}.jpg`;
-
   const images: HTMLImageElement[] = [];
-  const airbnb = { frame: 0 };
+  const sequence = { frame: 0 };
 
+  // Preload frames
+  let loadedCount = 0;
   for (let i = 0; i < frameCount; i++) {
     const img = new Image();
-    img.src = currentFrame(i);
+    img.src = `/assets/scroll/ezgif-frame-00${i + 1}.jpg`;
+    img.onload = () => {
+      loadedCount++;
+      if (loadedCount === frameCount) {
+        initScroll();
+        render(); // Initial draw
+      }
+    };
     images.push(img);
   }
 
-  gsap.to(airbnb, {
-    frame: frameCount - 1,
-    snap: "frame",
-    ease: "none",
-    scrollTrigger: {
-      trigger: "#hero-scrub",
-      start: "top top",
-      end: "bottom bottom",
-      scrub: 0.5,
-    },
-    onUpdate: render
-  });
+  function initScroll() {
+    gsap.to(sequence, {
+      frame: frameCount - 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#hero-scrub",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.5, // More responsive
+      },
+      onUpdate: render
+    });
 
-  images[0].onload = render;
+    // Fade out text as we scroll deep
+    gsap.to('.manifesto-text', {
+        opacity: 0,
+        y: -50,
+        scrollTrigger: {
+            trigger: '#hero-scrub',
+            start: "30% top",
+            end: "60% top",
+            scrub: true
+        }
+    });
+
+    // Shard movement
+    gsap.to('.shard', {
+      y: -200,
+      rotation: 120,
+      scrollTrigger: {
+          trigger: '#hero-scrub',
+          scrub: 1
+      }
+    });
+  }
 
   function render() {
-    if (context) {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(images[airbnb.frame], 0, 0);
+    if (!context || images.length < frameCount) return;
+
+    const frame = sequence.frame;
+    const currentFrameIdx = Math.floor(frame);
+    const nextFrameIdx = Math.min(currentFrameIdx + 1, frameCount - 1);
+    const progress = frame - currentFrameIdx;
+
+    // Draw base image
+    context.globalAlpha = 1;
+    context.drawImage(images[currentFrameIdx], 0, 0, canvas.width, canvas.height);
+
+    // Overlay next image with alpha
+    if (progress > 0.01 && currentFrameIdx !== nextFrameIdx) {
+        context.globalAlpha = progress;
+        context.drawImage(images[nextFrameIdx], 0, 0, canvas.width, canvas.height);
     }
   }
+
+  // Handle Resize
+  window.addEventListener('resize', () => {
+      ScrollTrigger.refresh();
+      render();
+  });
 </script>
