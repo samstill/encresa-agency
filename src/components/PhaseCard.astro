@@ -1,0 +1,32 @@
+---
+const { title, description, phase } = Astro.props;
+---
+<section class="phase-card">
+  <div class="content">
+    <span class="phase-number">PHASE {phase}</span>
+    <h2>{title}</h2>
+    <p>{description}</p>
+  </div>
+</section>
+
+<style>
+  .phase-card {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-light);
+    color: var(--color-dark);
+    padding: 2rem;
+    position: relative;
+    border-top: 1px solid var(--color-dark);
+  }
+  .phase-number {
+    font-family: var(--font-header);
+    color: var(--color-orange);
+    font-size: 0.8rem;
+    letter-spacing: 0.2rem;
+  }
+  h2 { margin: 1rem 0; font-size: 2.5rem; line-height: 1; }
+  p { font-size: 1.2rem; line-height: 1.5; }
+</style>

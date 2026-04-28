@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Loader from '../components/Loader.astro';
 import HeroScrub from '../components/HeroScrub.astro';
+import PhaseCard from '../components/PhaseCard.astro';
 ---
 <html lang="en">
 	<head>
@@ -13,6 +14,21 @@ import HeroScrub from '../components/HeroScrub.astro';
         <Loader />
 		<main>
 			<HeroScrub />
+            <PhaseCard 
+              phase="01" 
+              title="Top-of-Funnel Engineering" 
+              description="We build targeted, data-rich prospect architectures using AI-driven intent signaling." 
+            />
+            <PhaseCard 
+              phase="02" 
+              title="The Conversion Mechanism" 
+              description="Our team acts as the closing force, navigating psychological objections and closing deals." 
+            />
+            <PhaseCard 
+              phase="03" 
+              title="Tech-Enabled Infrastructure" 
+              description="Frictionless sales technology machines that work flawlessly in the background." 
+            />
 		</main>
 	</body>
 </html>
