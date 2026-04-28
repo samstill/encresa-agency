@@ -1,0 +1,84 @@
+<section class="hero-scrub" id="hero-scrub">
+  <div class="canvas-container">
+    <canvas id="scrub-canvas"></canvas>
+    <div class="manifesto-text">
+        <h1 id="manifesto-title">B2B GROWTH ARCHITECTS</h1>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-scrub {
+    height: 300vh; /* Control scrub speed */
+    background: var(--color-dark);
+  }
+  .canvas-container {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  canvas {
+    max-width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  .manifesto-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 80%;
+  }
+  h1 { font-size: 2.5rem; text-shadow: 0 0 20px rgba(0,0,0,0.5); }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const canvas = document.getElementById('scrub-canvas') as HTMLCanvasElement;
+  const context = canvas.getContext('2d');
+  
+  canvas.width = 1080; // Match image resolution
+  canvas.height = 1920;
+
+  const frameCount = 8;
+  const currentFrame = (index: number) => `/assets/scroll/ezgif-frame-00${index + 1}.jpg`;
+
+  const images: HTMLImageElement[] = [];
+  const airbnb = { frame: 0 };
+
+  for (let i = 0; i < frameCount; i++) {
+    const img = new Image();
+    img.src = currentFrame(i);
+    images.push(img);
+  }
+
+  gsap.to(airbnb, {
+    frame: frameCount - 1,
+    snap: "frame",
+    ease: "none",
+    scrollTrigger: {
+      trigger: "#hero-scrub",
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 0.5,
+    },
+    onUpdate: render
+  });
+
+  images[0].onload = render;
+
+  function render() {
+    if (context) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(images[airbnb.frame], 0, 0);
+    }
+  }
+</script>
